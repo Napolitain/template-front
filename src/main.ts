@@ -11,7 +11,8 @@ if (field instanceof HTMLInputElement && greeting && controls instanceof HTMLEle
     };
     field.addEventListener('input', update);
     update();
-    controls.hidden = false;
+    // Reserve space before JavaScript loads so the centered postcard stays put.
+    controls.classList.remove('invisible');
 }
 
 const canvas = document.querySelector('canvas');

@@ -66,3 +66,34 @@ test.describe('without JavaScript', () => {
         await expect(page.getByRole('textbox')).toBeHidden();
     });
 });
+
+test('serves a tab icon and plain-text crawler rules', async ({ page }) => {
+    await page.goto('/');
+    const href = await page.locator('link[rel="icon"]').getAttribute('href', { timeout: 3000 });
+    if (!href) throw new Error('Missing icon URL');
+    const icon = await page.request.get(href);
+    expect(icon.ok()).toBe(true);
+    expect(icon.headers()['content-type']).toMatch(/^image\//);
+
+    const rules = await page.request.get('/robots.txt');
+    expect(rules.ok()).toBe(true);
+    expect(rules.headers()['content-type']).toMatch(/^text\/plain/);
+    expect(await rules.text()).toMatch(/^User-agent:\s*\S+/im);
+});
+
+test('revealing the name field keeps the artwork in place on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ready = Promise.withResolvers<undefined>();
+    await page.route('**/*.js', async (route) => {
+        await ready.promise;
+        await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    const picture = page.getByRole('img');
+    await expect(picture).toHaveJSProperty('naturalWidth', 1000);
+    const top = () => picture.evaluate((image) => image.getBoundingClientRect().top);
+    const before = await top();
+    ready.resolve(undefined);
+    await expect(page.getByLabel('Your name')).toBeVisible();
+    expect(await top()).toBeCloseTo(before, 0);
+});
