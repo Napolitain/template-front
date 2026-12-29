@@ -112,9 +112,10 @@ calls and inline code. Review [the policy](vite.config.ts) and
 The development server needs its own live update connection. No environment
 variables are required. Treat all `VITE_` values as public.
 
-## Profile-guided optimization
+## Web performance
 
-Vite emits web assets and has no native PGO, AutoFDO or Propeller mode. Profile
-real interactions on the production build. Compare repeated runs on the same
-browser, device and network, including startup, frame time, memory and asset size.
-V8 coverage reports are for testing and do not optimize the build.
+Use `pnpm build` and `pnpm preview` to profile the production site in browser
+developer tools. Compare repeated visits under the same conditions. Inspect
+network requests, layout changes and long tasks while loading the page,
+typing a name and pausing the reflections. Check frame timing during motion
+and verify that drawing stops when the scene leaves the screen.
