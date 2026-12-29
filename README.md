@@ -1,0 +1,120 @@
+# template-front
+
+Start with HTML, CSS, Tailwind and strict TypeScript. Vite builds a static site
+with no framework runtime. Choose this template for direct control over markup,
+browser APIs and rendering. Consider components when multiple views share state
+and keeping their updates in sync becomes the harder problem.
+
+See [AGENTS.md](AGENTS.md) for project policies and the [decision record](docs/decisions.md)
+for their rationale. Open [architecture](docs/architecture.html) and
+[security](docs/security.html) from a checkout to explore the diagrams offline.
+
+## Start
+
+Use Node.js 26 (26.3 or later), pnpm 12.31.0 and [prek](https://prek.j178.dev).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+prek install
+pnpm dev
+```
+
+On Linux the browser may need system libraries. Use
+`pnpm exec playwright install --with-deps chromium` where appropriate. Set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing compatible Chromium.
+
+### Optional Nix shell
+
+Run `nix develop --command "$SHELL"` before the steps above on x86_64 Linux,
+aarch64 Linux or Apple Silicon macOS. The shell supplies Git, Node.js 26, pnpm
+and prek. On Linux it also selects Chromium, so skip the browser download.
+The shell uses its own pinned nixpkgs-unstable. Refresh it with
+`nix flake update nixpkgs`, re-enter the shell and commit the tested lock file.
+
+## Change the postcard
+
+- [index.html](index.html) contains the whole page, including a default greeting
+  and the [SVG illustration](public/coast.svg). Both work without JavaScript.
+- [src/app.css](src/app.css) imports Tailwind and scans only the HTML entry and
+  `src/`. Add sources here when moving markup elsewhere.
+- [src/main.ts](src/main.ts) enables the name field, writes the greeting as text
+  and connects the optional motion control. Keep reusable logic in `src/lib/`.
+- [src/motion.ts](src/motion.ts) loads [src/water.ts](src/water.ts) on first
+  visibility. Only the reflections use a canvas. The renderer implements
+  `play`, `pause` and `destroy`. Replace the loader to try another renderer.
+  A manual choice overrides the system motion preference for this page.
+
+To start with a still page, remove the canvas, motion button and their wiring in
+`main.ts`. Remove the unused renderer, loop, styles and corresponding tests.
+The input and greeting work independently.
+
+## Graphics
+
+Ask what the user wants to see and interact with. A graphic can be a small detail,
+a full-screen experience or the entire working surface of an application.
+
+| Technique    | A good fit                                                                         |
+| ------------ | ---------------------------------------------------------------------------------- |
+| HTML and CSS | Text, forms, layout, focus, transitions and simple motion                          |
+| SVG          | Scalable illustrations, diagrams and charts with individually addressable elements |
+| Canvas 2D    | Freehand drawing, particles, animated traces and many marks repainted each frame   |
+| WebGL 2      | 3D scenes, shader effects, image processing or large batches of geometry           |
+
+Use CSS keyframes or the Web Animations API to animate an element. Use
+`requestAnimationFrame` for a continuous simulation. A viewport-sized canvas can use
+`100dvh` with HTML controls above it. Resize the drawing buffer with its container,
+budget pixels on dense displays and test keyboard, touch and orientation changes.
+
+For [WebGL 2](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices),
+request `getContext('webgl2')` on a fresh canvas. Handle failure and context loss,
+rebuild resources after restoration and delete GPU objects on teardown. Keep the
+still image or an accessible alternative available. Load a rendering library only
+if the project needs one. No WebGL library ships with this example.
+
+## Checks
+
+```sh
+pnpm verify                         # non-writing checks, tests and build
+pnpm test                           # unit and property tests
+pnpm test:watch
+prek run -a                         # lint fixes, formatting and types
+prek run -a --hook-stage pre-push    # types, coverage, production build and Chromium
+```
+
+- ESLint uses strict type-aware rules. Functions have a cyclomatic limit of 10
+  and a SonarJS cognitive limit of 15, including in tests and configuration.
+  Warnings fail the check. Refactor violations.
+- HTML-validate checks `index.html`, including label and landmark rules. Integrity
+  attributes are required for external scripts and styles. Vite creates local asset
+  names at build time. Stylelint checks `src/**/*.css`. Prettier sorts Tailwind classes.
+- TypeScript checks browser code separately from Node configuration and tests,
+  including indexed access, exact optional properties, unused code, return paths
+  and side-effect imports. TypeScript 6.0 is the latest compatible line for the
+  locked typescript-eslint parser, which requires a version below 6.1.
+- Vitest and fast-check exercise library behavior. V8 requires 80% each for
+  statements, branches, functions and lines across `src/lib/**/*.ts`, including
+  untested files. See `coverage/index.html`.
+- Playwright runs against the production build. It checks interaction, keyboard
+  controls, accessibility with axe, reduced motion and failure cases. Manual
+  review is still needed for visual quality and assistive technology.
+- CI installs from the frozen lock file, runs `pnpm audit` and both hook stages.
+  Dependency resolution waits three days for new releases. No dependency build
+  scripts are approved by default.
+
+## Build and host
+
+Run `pnpm build` before `pnpm preview` or `pnpm test:browser`. Serve `dist/`
+at the site root. The build inserts a Content Security Policy in the HTML
+that permits local scripts, styles, fonts and images and blocks network API
+calls and inline code. Review [the policy](vite.config.ts) and
+[remaining access](docs/security.html#permissions) when adding features.
+The development server needs its own live update connection. No environment
+variables are required. Treat all `VITE_` values as public.
+
+## Profile-guided optimization
+
+Vite emits web assets and has no native PGO, AutoFDO or Propeller mode. Profile
+real interactions on the production build. Compare repeated runs on the same
+browser, device and network, including startup, frame time, memory and asset size.
+V8 coverage reports are for testing and do not optimize the build.
