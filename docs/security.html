@@ -268,6 +268,13 @@
                     before enabling services or embedding third-party content. The development
                     server and these local documentation pages have no such policy.
                 </p>
+                <h2>Browser tests</h2>
+                <p>
+                    Playwright runs axe inside the test page to inspect its content (D-021). These
+                    development tools do not ship with the page. Use synthetic data. Failure traces
+                    and screenshots in <code>test-results/</code> can capture inputs and network
+                    traffic. Review them before sharing.
+                </p>
                 <h2>Local performance reports</h2>
                 <p>
                     The optional Lighthouse audit starts Vite on the loopback interface and opens

@@ -21,6 +21,7 @@
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
         "test:browser": "playwright test",
+        "test:engines": "pnpm build && playwright test --config playwright.engines.config.ts",
         "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test:coverage && pnpm build && pnpm test:browser"
     },
     "devDependencies": {
