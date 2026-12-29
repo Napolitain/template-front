@@ -4,7 +4,8 @@
         "lib": ["ES2024", "DOM", "DOM.Iterable"],
         "types": ["node"],
         "module": "NodeNext",
-        "moduleResolution": "NodeNext"
+        "moduleResolution": "NodeNext",
+        "allowImportingTsExtensions": true
     },
     "include": ["*.config.ts", "*.config.js", "tests/**/*.ts", "tools/**/*.ts"]
 }

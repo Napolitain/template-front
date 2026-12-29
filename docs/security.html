@@ -268,6 +268,14 @@
                     before enabling services or embedding third-party content. The development
                     server and these local documentation pages have no such policy.
                 </p>
+                <h2>Local performance reports</h2>
+                <p>
+                    The optional Lighthouse audit starts Vite on the loopback interface and opens
+                    the built home page in Chromium. The page can still request external resources
+                    if a project adds them. Reports under <code>.cache/lighthouse/</code> can
+                    include screenshots and request addresses. Keep them out of source control and
+                    deployment. Review them before sharing.
+                </p>
                 <h2>Known gaps</h2>
                 <div class="table">
                     <table>
