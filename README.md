@@ -74,6 +74,9 @@ if the project needs one. No WebGL library ships with this example.
 
 ## Checks
 
+Browser tests start their own preview on port 4173. If another project uses it,
+set `PLAYWRIGHT_PORT` to an available port, for example `export PLAYWRIGHT_PORT=4181`.
+
 ```sh
 pnpm verify                         # non-writing checks, tests and build
 pnpm test                           # unit and property tests
