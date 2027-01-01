@@ -101,6 +101,9 @@ prek run -a --hook-stage pre-push    # types, coverage, production build and Chr
 - Playwright runs against the production build. It checks interaction, keyboard
   controls, accessibility with axe, reduced motion and failure cases. Manual
   review is still needed for visual quality and assistive technology.
+- For optional **mutation testing**, [StrykerJS](https://stryker-mutator.io/docs/stryker-js/vitest-runner/)
+  makes small changes to TypeScript code and reruns Vitest to see which changes the tests catch.
+  This starter leaves StrykerJS uninstalled. No hook or continuous integration job requires it.
 - CI installs from the frozen lock file, runs `pnpm audit` and both hook stages.
   Dependency resolution waits three days for new releases. No dependency build
   scripts are approved by default.
